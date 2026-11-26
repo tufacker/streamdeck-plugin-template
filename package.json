@@ -1,0 +1,45 @@
+{
+  "name": "streamdeck-plugin-template",
+  "version": "1.0.0",
+  "description": "A TypeScript starter for Stream Deck and Stream Deck + plugins: a key with a settings panel, a dial with touch strip, tests, packaging and a rename script.",
+  "private": true,
+  "type": "module",
+  "license": "MIT",
+  "author": "tufacker",
+  "repository": "github:tufacker/streamdeck-plugin-template",
+  "streamDeck": {
+    "uuid": "io.github.tufacker.streamdeck-template",
+    "name": "Stream Deck Template",
+    "archive": "StreamDeck-Template"
+  },
+  "engines": {
+    "node": ">=24"
+  },
+  "scripts": {
+    "icons": "node scripts/build-icons.mjs",
+    "build": "node scripts/build-js.mjs",
+    "plugin": "node scripts/build-plugin.mjs",
+    "pack": "npm run build && npm run plugin",
+    "previews": "node --import ./test/ts-resolve.mjs scripts/render-previews.mjs",
+    "check": "tsc --noEmit",
+    "test": "node --import ./test/ts-resolve.mjs --test \"test/*.test.ts\"",
+    "verify": "npm run check && npm test && npm run pack",
+    "rename": "node scripts/rename.mjs",
+    "watch": "node scripts/watch.mjs"
+  },
+  "dependencies": {
+    "@elgato/streamdeck": "^3.0.6"
+  },
+  "devDependencies": {
+    "@elgato/cli": "^1.10.5",
+    "@rollup/plugin-commonjs": "^28.0.6",
+    "@rollup/plugin-node-resolve": "^16.0.1",
+    "@rollup/plugin-typescript": "^12.3.0",
+    "@tsconfig/node24": "^24.0.6",
+    "@types/node": "^24.19.4",
+    "rollup": "^4.63.4",
+    "sharp": "^0.34.4",
+    "tslib": "^2.8.1",
+    "typescript": "^5.9.3"
+  }
+}

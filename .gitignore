@@ -1,0 +1,12 @@
+node_modules/
+/dist/
+*.streamDeckPlugin
+*.streamDeckProfile
+*.log
+.DS_Store
+*_CaseConflict*
+io.github.tufacker.streamdeck-template.sdPlugin/bin/*
+!io.github.tufacker.streamdeck-template.sdPlugin/bin/.gitkeep
+archive/
+CLAUDE_HANDOFF.md
+docs/verification/

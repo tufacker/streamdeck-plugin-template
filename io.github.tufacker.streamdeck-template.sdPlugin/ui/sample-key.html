@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sample Key settings</title>
+<!--
+  The Sample Key's settings panel (Property Inspector).
+
+  Plain HTML and JavaScript, no libraries: the Stream Deck app loads this page
+  and calls window.connectElgatoStreamDeckSocket(); the page then talks to the
+  app over a local WebSocket. Changing a field saves the key's settings with
+  "setSettings"; the plugin receives them in onDidReceiveSettings and redraws
+  the key. When the plugin changes the settings (pressing the key flips "on"),
+  the app sends "didReceiveSettings" here and the form follows.
+
+  For something richer, Elgato's sdpi-components library gives ready-made
+  fields; download it next to this file rather than loading it from a CDN.
+-->
+<style>
+  :root { color-scheme: dark; }
+  body {
+    margin: 0; padding: 10px 12px 14px;
+    background: #2d2d2d; color: #d8d8d8;
+    font: 12px/1.35 -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif;
+  }
+  .row { display: grid; grid-template-columns: 70px 1fr; align-items: center; gap: 8px; margin-bottom: 8px; }
+  label { color: #9a9a9a; }
+  input[type=text] {
+    width: 100%; box-sizing: border-box; padding: 4px 6px;
+    background: #3d3d3d; color: #eee; border: 1px solid #4a4a4a; border-radius: 3px; font: inherit;
+  }
+  input:focus { outline: none; border-color: #2d8cff; }
+  input[type=color] { width: 40px; height: 24px; padding: 0; border: 1px solid #4a4a4a; border-radius: 3px; background: none; }
+  .hint { margin: 4px 0 0; color: #8c8c8c; font-size: 11px; }
+</style>
+</head>
+<body>
+  <div class="row">
+    <label for="label">Label</label>
+    <input id="label" type="text" maxlength="10" placeholder="SAMPLE">
+  </div>
+  <div class="row">
+    <label for="color">On colour</label>
+    <input id="color" type="color" value="#1fd27a">
+  </div>
+  <p class="hint">Press the key to switch it on and off. <span id="state"></span></p>
+
+<script>
+(() => {
+  const labelField = document.getElementById("label");
+  const colorField = document.getElementById("color");
+  const stateText = document.getElementById("state");
+  let socket = null;
+  let context = null;   // this panel's uuid, used as the context for setSettings
+  let actionId = null;  // the action's UUID, sent with setSettings
+  let settings = {};
+  let typing = null;
+
+  function show(next) {
+    settings = next || {};
+    if (document.activeElement !== labelField) labelField.value = settings.label || "";
+    if (/^#[0-9a-f]{6}$/i.test(settings.color || "")) colorField.value = settings.color;
+    stateText.textContent = settings.on ? "It's on now." : "It's off now.";
+  }
+
+  function save() {
+    settings = { ...settings, label: labelField.value.trim(), color: colorField.value };
+    if (socket && socket.readyState === WebSocket.OPEN) {
+      socket.send(JSON.stringify({ event: "setSettings", action: actionId, context, payload: settings }));
+    }
+  }
+
+  // Save the label shortly after typing stops, and the colour once it's chosen,
+  // rather than on every keystroke or every step of a colour drag.
+  labelField.addEventListener("input", () => { clearTimeout(typing); typing = setTimeout(save, 300); });
+  labelField.addEventListener("change", () => { clearTimeout(typing); save(); });
+  colorField.addEventListener("change", save);
+
+  // Called by the Stream Deck app when the panel opens.
+  window.connectElgatoStreamDeckSocket = (port, uuid, registerEvent, _info, actionInfo) => {
+    context = uuid;
+    try {
+      const info = JSON.parse(actionInfo);
+      actionId = info.action;
+      show(info.payload.settings);
+    } catch { show({}); }
+    socket = new WebSocket(`ws://127.0.0.1:${port}`);
+    socket.addEventListener("open", () => {
+      socket.send(JSON.stringify({ event: registerEvent, uuid }));
+      // Ask for the current settings: the key may have been pressed since the panel opened.
+      socket.send(JSON.stringify({ event: "getSettings", action: actionId, context }));
+    });
+    socket.addEventListener("message", (message) => {
+      const data = JSON.parse(message.data);
+      if (data.event === "didReceiveSettings") show(data.payload.settings);
+    });
+  };
+})();
+</script>
+</body>
+</html>

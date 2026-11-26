@@ -1,0 +1,68 @@
+{
+  "$schema": "https://schemas.elgato.com/streamdeck/plugins/manifest.json",
+  "Name": "Stream Deck Template",
+  "Version": "1.0.0.0",
+  "Author": "tufacker",
+  "Description": "Starter plugin: a key with a settings panel and a Stream Deck + dial with touch strip.",
+  "URL": "https://github.com/tufacker/streamdeck-plugin-template",
+  "UUID": "io.github.tufacker.streamdeck-template",
+  "Category": "Stream Deck Template",
+  "CategoryIcon": "imgs/plugin/category-icon",
+  "Icon": "imgs/plugin/marketplace",
+  "CodePath": "bin/plugin.js",
+  "SDKVersion": 2,
+  "Software": {
+    "MinimumVersion": "7.1"
+  },
+  "Nodejs": {
+    "Version": "24"
+  },
+  "OS": [
+    {
+      "Platform": "mac",
+      "MinimumVersion": "13"
+    }
+  ],
+  "Actions": [
+    {
+      "Name": "Sample Key",
+      "UUID": "io.github.tufacker.streamdeck-template.sample-key",
+      "Icon": "imgs/actions/action",
+      "Tooltip": "Toggle a sample on/off state. Set its label and colour in the settings panel.",
+      "Controllers": [
+        "Keypad"
+      ],
+      "PropertyInspectorPath": "ui/sample-key.html",
+      "States": [
+        {
+          "Image": "imgs/actions/action",
+          "ShowTitle": false
+        }
+      ],
+      "UserTitleEnabled": false
+    },
+    {
+      "Name": "Sample Dial",
+      "UUID": "io.github.tufacker.streamdeck-template.sample-dial",
+      "Icon": "imgs/actions/action",
+      "Tooltip": "Rotate, press, and touch a sample Stream Deck + dial.",
+      "Controllers": [
+        "Encoder"
+      ],
+      "States": [
+        {
+          "Image": "imgs/actions/action"
+        }
+      ],
+      "Encoder": {
+        "layout": "layouts/dial.json",
+        "StackColor": "#47c7ff",
+        "TriggerDescription": {
+          "Rotate": "Change counter",
+          "Push": "Reset counter",
+          "Touch": "Toggle display"
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,37 @@
+import commonjs from "@rollup/plugin-commonjs";
+import nodeResolve from "@rollup/plugin-node-resolve";
+import typescript from "@rollup/plugin-typescript";
+import path from "node:path";
+import url from "node:url";
+import { pluginDirectory } from "./scripts/plugin-info.mjs";
+
+const isWatching = Boolean(process.env.ROLLUP_WATCH);
+
+export default {
+  input: "src/plugin.ts",
+  output: {
+    file: `${pluginDirectory}/bin/plugin.js`,
+    sourcemap: isWatching,
+    sourcemapPathTransform: (relativeSourcePath, sourcemapPath) =>
+      url.pathToFileURL(path.resolve(path.dirname(sourcemapPath), relativeSourcePath)).href
+  },
+  plugins: [
+    {
+      name: "watch-static-assets",
+      buildStart() {
+        this.addWatchFile(`${pluginDirectory}/manifest.json`);
+        this.addWatchFile(`${pluginDirectory}/layouts/dial.json`);
+        this.addWatchFile(`${pluginDirectory}/ui/sample-key.html`);
+      }
+    },
+    typescript({ mapRoot: isWatching ? "./" : undefined }),
+    nodeResolve({ browser: false, exportConditions: ["node"], preferBuiltins: true }),
+    commonjs(),
+    {
+      name: "emit-module-package-file",
+      generateBundle() {
+        this.emitFile({ fileName: "package.json", source: "{ \"type\": \"module\" }", type: "asset" });
+      }
+    }
+  ]
+};
